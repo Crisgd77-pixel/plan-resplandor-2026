@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Plan Anual - Resplandor Juvenil</title>
+    <style>
+        /* --- ESTILOS GENERALES (CSS) --- */
+        :root {
+            --primary: #6C63FF; /* Morado Vibrante */
+            --secondary: #FF6584; /* Rosa/Salmón */
+            --bg: #f4f4f9;
+            --text: #333;
+            --white: #ffffff;
+            --today-highlight: #ffd700;
+        }
+
+        * { box-sizing: border-box; } /* Asegura que los bordes no rompan el ancho */
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg);
+            color: var(--text);
+            padding-bottom: 40px; /* Espacio para la marca de agua */
+        }
+
+        /* --- ENCABEZADO --- */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--white);
+            padding: 2rem 1rem;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-logo {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid rgba(255, 255, 255, 0.5);
+            background-color: white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        h1 { margin: 0; font-size: 2.2rem; letter-spacing: 1px; line-height: 1.2; }
+        .subtitle { font-size: 1.1rem; opacity: 0.95; margin-top: 5px; }
+
+        /* --- PROPÓSITO --- */
+        .purpose-section {
+            background: var(--white);
+            width: 90%;
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+
+        .purpose-section h2 { color: var(--primary); font-size: 1.5rem; }
+        .purpose-text { font-style: italic; font-size: 1rem; line-height: 1.6; color: #555; }
+
+        /* --- CALENDARIO --- */
+        .calendar-container {
+            width: 95%; /* Ocupa casi todo el ancho en celular */
+            max-width: 900px;
+            margin: 20px auto;
+            margin-bottom: 60px;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .calendar-header h2 {
+            font-size: 1.2rem;
+            margin: 0;
+            text-align: center;
+        }
+
+        .btn-nav {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 15px; /* Botones más gorditos para dedos */
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: bold;
+            touch-action: manipulation; /* Mejora la respuesta táctil */
+        }
+
+        .btn-nav:hover { background: #5a52d5; }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px; /* Menos espacio entre celdas en móvil */
+        }
+
+        .day-name {
+            text-align: center;
+            font-weight: bold;
+            color: #777;
+            padding: 5px 0;
+            font-size: 0.9rem;
+        }
+
+        .day {
+            background: var(--white);
+            height: 80px; 
+            padding: 5px;
+            border-radius: 6px;
+            position: relative;
+            border: 1px solid #e0e0e0;
+            overflow: hidden; /* Evita que el texto se salga */
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .day-number {
+            font-weight: bold;
+            margin-bottom: 2px;
+        }
+
+        /* ESTILO PARA EL DÍA ACTUAL */
+        .day.today {
+            border: 2px solid var(--today-highlight);
+            background-color: #fffbe6;
+        }
+        
+        .day.today::after {
+            content: 'HOY';
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            font-size: 0.5rem;
+            background: var(--today-highlight);
+            color: #333;
+            padding: 1px 3px;
+            border-radius: 3px;
+        }
+
+        .day.has-event {
+            background-color: #f0f4ff;
+            border-color: var(--primary);
+            cursor: pointer;
+        }
+
+        .event-indicator {
+            display: flex;
+            align-items: center;
+            margin-top: 2px;
+            width: 100%;
+        }
+
+        .event-dot {
+            height: 6px;
+            width: 6px;
+            min-width: 6px; /* Evita que se aplaste */
+            background-color: var(--secondary);
+            border-radius: 50%;
+            margin-right: 4px;
+        }
+
+        .event-title {
+            font-size: 0.65rem;
+            line-height: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--primary);
+        }
+
+        /* --- MODAL (Ventana Emergente) --- */
+        .modal {
+            display: none; 
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            backdrop-filter: blur(3px); /* Efecto borroso bonito */
+            justify-content: center;
+            align-items: center;
+            padding: 10px; /* Margen para que no toque los bordes */
+        }
+
+        .modal-content {
+            background-color: var(--white);
+            padding: 20px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 500px;
+            position: relative;
+            animation: slideUp 0.3s ease-out;
+            max-height: 85vh; /* Máximo alto de la pantalla */
+            overflow-y: auto; /* Scroll si es muy largo */
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-img-container {
+            width: 100%;
+            text-align: center;
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .activity-img {
+            width: 100%; /* Ocupa el ancho disponible */
+            max-height: 250px;
+            border-radius: 8px;
+            object-fit: cover;
+            display: none; 
+        }
+
+        .close-btn {
+            position: sticky; /* Se queda pegado arriba al hacer scroll */
+            top: 0;
+            float: right;
+            font-size: 28px;
+            cursor: pointer;
+            color: #333;
+            background: rgba(255,255,255,0.8);
+            width: 30px;
+            height: 30px;
+            line-height: 30px;
+            text-align: center;
+            border-radius: 50%;
+            margin-top: -10px;
+            margin-right: -10px;
+            z-index: 20;
+        }
+
+        .modal-header { 
+            color: var(--primary); 
+            margin-top: 10px; 
+            font-size: 1.4rem;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        
+        .info-group { margin-bottom: 15px; }
+        .info-label { font-weight: bold; display: block; color: #555; font-size: 0.95rem; }
+        .info-text { margin: 3px 0 0 0; font-size: 1rem; color: #333; }
+
+        /* --- MARCA DE AGUA --- */
+        .watermark {
+            position: fixed;
+            bottom: 10px;
+            right: 15px;
+            font-size: 0.8rem;
+            color: rgba(0, 0, 0, 0.4);
+            z-index: 90;
+            pointer-events: none;
+            user-select: none;
+            font-weight: bold;
+            background: rgba(255,255,255,0.5);
+            padding: 2px 5px;
+            border-radius: 4px;
+        }
+
+        /* --- AJUSTES ESPECÍFICOS PARA MÓVIL --- */
+        @media (max-width: 600px) {
+            .day { height: 65px; font-size: 0.8rem; }
+            h1 { font-size: 1.6rem; }
+            .header-logo { width: 80px; height: 80px; }
+            .purpose-section { padding: 15px; margin: 10px auto; }
+            .event-title { display: none; } /* En celular muy pequeño, ocultamos el texto del calendario y dejamos solo el punto para que se vea limpio */
+            .day.has-event { display: flex; justify-content: center; align-items: center; flex-direction: column; }
+            .day.has-event .event-dot { width: 8px; height: 8px; margin: 0; margin-top: 2px;}
+            .calendar-header h2 { font-size: 1rem; }
+            .btn-nav { padding: 8px 12px; font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <img src="RJ Logo.png" alt="Logo" class="header-logo" onerror="this.style.display='none'">
+        <div>
+            <h1>RESPLANDOR JUVENIL</h1>
+            <div class="subtitle">Plan de Trabajo Anual 2026</div>
+        </div>
+    </header>
+
+    <section class="purpose-section">
+        <h2>Propósito del Año</h2>
+        <p class="purpose-text">
+            "Este año nos hemos propuesto derribar los muros de la rutina para despertar una pasión auténtica por el Padre. Inspirados en el Salmo 63:1, no queremos una generación que asista por compromiso, sino una que corra al encuentro de Dios con la desesperación de quien busca agua en el desierto."
+        </p>
+    </section>
+
+    <div class="calendar-container">
+        <div class="calendar-header">
+            <button class="btn-nav" id="prevMonth">&lt; Ant</button>
+            <h2 id="monthYearDisplay">Enero 2026</h2>
+            <button class="btn-nav" id="nextMonth">Sig &gt;</button>
+        </div>
+
+        <div class="calendar-grid" id="calendar">
+            </div>
+    </div>
+
+    <div id="activityModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            
+            <div class="modal-img-container">
+                <img id="modalImage" class="activity-img" src="" alt="Foto 1">
+                <img id="modalImage2" class="activity-img" src="" alt="Foto 2">
+            </div>
+
+            <h2 class="modal-header" id="modalTitle">Título</h2>
+            
+            <div class="info-group">
+                <span class="info-label">🎯 Propósito:</span>
+                <p class="info-text" id="modalPurpose">...</p>
+            </div>
+            
+            <div class="info-group">
+                <span class="info-label">📍 Lugar:</span>
+                <p class="info-text" id="modalPlace">...</p>
+            </div>
+            
+            <div class="info-group">
+                <span class="info-label">🎒 ¿Qué se necesita?</span>
+                <p class="info-text" id="modalReq">...</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="watermark">Cristian González</div>
+
+    <script>
+        // --- BASE DE DATOS COMPLETA ---
+        const activitiesDB = {
+            '2026-02-13': {
+                title: "Christian Friendship Date ❤️",
+                purpose: "Hablar acerca del amor de Jesús. Aprovechar la temática del día del Amor y la Amistad.",
+                place: "Iglesia JES (o lugar por definir)",
+                requirements: "Postres temáticos (galletas, pastelitos), organizar un intercambio.",
+                image: "Febrero.jpg"
+            },
+            '2026-03-21': {
+                title: "Devocional Picnic",
+                purpose: "Convivir fuera de la iglesia. Aprender de Dios contemplando la creación.",
+                place: "Parque / Área Natural",
+                requirements: "Manteles, comida de día de campo, playeras blancas, instrumentos.",
+                image: "Marzo.jpg"
+            },
+            '2026-04-01': {
+                title: "Reto Doble Filo ⚔️",
+                purpose: "Retar a los jóvenes contra otros departamentos en preguntas bíblicas.",
+                place: "Iglesia JES",
+                requirements: "Preparar preguntas, biblias para esgrima.",
+                image: "RetoDF.jpg"
+            },
+            '2026-04-24': {
+                title: "Drama: Cristo es mi Superhéroe 🦸‍♂️",
+                purpose: "Presentación de drama especial para los niños.",
+                place: "Iglesia JES",
+                requirements: "Disfraces, escenografía, sonido y dulces.",
+                image: "Abril.jpg"
+            },
+            '2026-05-03': {
+                title: "Ayuno y Oración Matutino 🙏",
+                purpose: "Fortalecer el espíritu y buscar el rostro de Dios antes del servicio.",
+                place: "Iglesia JES (7:30 AM)",
+                requirements: "Biblia y un corazón dispuesto.",
+                image: "Ayunoyoracion.jpg"
+            },
+            '2026-05-22': {
+                title: "Campaña Evangelística 📢",
+                purpose: "Salir a las calles a compartir el evangelio mediante testimonios y alabanza.",
+                place: "Punto estratégico de la ciudad",
+                requirements: "Pancartas, comida para repartir, instrumentos."
+            },
+            '2026-06-19': {
+                title: "Acción Solidaria",
+                purpose: "Demostrar el amor de Jesús a las personas más necesitadas (Mateo 25:31-46).",
+                place: "Iglesia JES (Punto de reunión)",
+                requirements: "Recolectar ropa usada, hacer comida para repartir.",
+                image: "Junio.png"
+            },
+            '2026-07-24': {
+                title: "Reunión Deportiva ⚽🏃",
+                purpose: "Cuidar el templo del Espíritu Santo y convivir sanamente.",
+                place: "Parque Deportivo",
+                requirements: "Ropa deportiva, agua, compartir alimentos fitness.",
+                image: "Julio.jpg"
+            },
+            '2026-08-15': {
+                title: "Campamento-Retiro 🏕️",
+                purpose: "Divertirnos, alabar a Dios en la naturaleza y desconectarnos del mundo.",
+                place: "Colina (Lugar por rentar)",
+                requirements: "Rentar lugar, apoyo para supervisión, comida, dinámicas.",
+                image: "Agosto.jpg"
+            },
+            '2026-09-25': {
+                title: "Noche de Cine 🎬",
+                purpose: "Tiempo de relajación y convivencia viendo películas edificantes.",
+                place: "Iglesia JES",
+                requirements: "Proyector, pantalla, palomitas, refrescos.",
+                image: "Septiembre.png"
+            },
+            '2026-10-17': {
+                title: "Worship Night 🎶",
+                purpose: "Noche de adoración profunda con 'One Light' y 'Bless Band'.",
+                place: "Salón con Terraza/Jardín",
+                requirements: "Bandas invitadas, Ing. de Audio, iluminación.",
+                image: "One Light.jpeg",
+                image2: "Bless Band.jpg"
+            },
+            '2026-11-20': {
+                title: "Reunión Freedom (Delicias) 🚌",
+                purpose: "Acompañar a la iglesia Jun 316 en su reunión especial.",
+                place: "Iglesia Jun 316 (Delicias)",
+                requirements: "Transporte, permiso de padres, dinero gastos.",
+                image: "Reunion FreedomDelicias.jpeg"
+            }
+        };
+
+        // --- GENERADOR DE VIERNES ---
+        function addRecurringFridays() {
+            const year = 2026;
+            for (let month = 1; month < 12; month++) {
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const date = new Date(year, month, day);
+                    if (date.getDay() === 5) { // Viernes
+                        const monthStr = (month + 1).toString().padStart(2, '0');
+                        const dayStr = day.toString().padStart(2, '0');
+                        const key = `${year}-${monthStr}-${dayStr}`;
+                        if (!activitiesDB[key]) {
+                            activitiesDB[key] = {
+                                title: "Reunión Semanal",
+                                purpose: "Convivencia y estudio de la Palabra.",
+                                place: "Iglesia JES",
+                                requirements: "Biblia, Libreta."
+                            };
+                        }
+                    }
+                }
+            }
+        }
+
+        addRecurringFridays();
+        // Cancelaciones
+        delete activitiesDB['2026-02-06'];
+        delete activitiesDB['2026-03-20'];
+        delete activitiesDB['2026-04-03'];
+        delete activitiesDB['2026-08-14'];
+        delete activitiesDB['2026-10-16'];
+        delete activitiesDB['2026-12-18'];
+        delete activitiesDB['2026-12-25'];
+
+        // --- RENDERIZADO ---
+        const calendarGrid = document.getElementById('calendar');
+        const monthYearDisplay = document.getElementById('monthYearDisplay');
+        const prevBtn = document.getElementById('prevMonth');
+        const nextBtn = document.getElementById('nextMonth');
+        const modal = document.getElementById('activityModal');
+        const closeModal = document.querySelector('.close-btn');
+        const mTitle = document.getElementById('modalTitle');
+        const mPurpose = document.getElementById('modalPurpose');
+        const mPlace = document.getElementById('modalPlace');
+        const mReq = document.getElementById('modalReq');
+        const mImage = document.getElementById('modalImage'); 
+        const mImage2 = document.getElementById('modalImage2'); 
+
+        let currentDate = new Date();
+
+        function renderCalendar(date) {
+            calendarGrid.innerHTML = '';
+            const year = date.getFullYear();
+            const month = date.getMonth();
+            const today = new Date(); 
+
+            // Días de la semana
+            const daysOfWeek = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+            daysOfWeek.forEach(day => {
+                const div = document.createElement('div');
+                div.classList.add('day-name');
+                div.innerText = day;
+                calendarGrid.appendChild(div);
+            });
+
+            const firstDayIndex = new Date(year, month, 1).getDay();
+            const lastDay = new Date(year, month + 1, 0).getDate();
+            monthYearDisplay.innerText = `${date.toLocaleString('es-ES', { month: 'long' })} ${year}`.toUpperCase();
+
+            // Espacios vacíos
+            for (let i = 0; i < firstDayIndex; i++) {
+                const emptyDiv = document.createElement('div');
+                emptyDiv.style.background = 'transparent';
+                calendarGrid.appendChild(emptyDiv);
+            }
+
+            // Días
+            for (let i = 1; i <= lastDay; i++) {
+                const dayDiv = document.createElement('div');
+                dayDiv.classList.add('day');
+                
+                // Número del día
+                const dayNum = document.createElement('div');
+                dayNum.classList.add('day-number');
+                dayNum.innerText = i;
+                dayDiv.appendChild(dayNum);
+
+                if (i === today.getDate() && month === today.getMonth() && year === today.getFullYear()) {
+                    dayDiv.classList.add('today');
+                }
+
+                const currentMonthStr = (month + 1).toString().padStart(2, '0');
+                const currentDayStr = i.toString().padStart(2, '0');
+                const dateKey = `${year}-${currentMonthStr}-${currentDayStr}`;
+
+                if (activitiesDB[dateKey]) {
+                    dayDiv.classList.add('has-event');
+                    // Indicador Visual (Punto + Texto)
+                    const indicator = document.createElement('div');
+                    indicator.classList.add('event-indicator');
+                    
+                    const dot = document.createElement('div');
+                    dot.classList.add('event-dot');
+                    
+                    const titleSpan = document.createElement('span');
+                    titleSpan.classList.add('event-title');
+                    titleSpan.innerText = activitiesDB[dateKey].title;
+
+                    indicator.appendChild(dot);
+                    indicator.appendChild(titleSpan);
+                    dayDiv.appendChild(indicator);
+                    
+                    dayDiv.addEventListener('click', () => openModal(activitiesDB[dateKey]));
+                }
+                calendarGrid.appendChild(dayDiv);
+            }
+        }
+
+        function openModal(activity) {
+            mTitle.innerText = activity.title;
+            mPurpose.innerText = activity.purpose;
+            mPlace.innerText = activity.place;
+            mReq.innerText = activity.requirements;
+            
+            // Lógica Imágenes
+            mImage.style.display = activity.image ? 'block' : 'none';
+            if (activity.image) mImage.src = activity.image;
+
+            mImage2.style.display = activity.image2 ? 'block' : 'none';
+            if (activity.image2) mImage2.src = activity.image2;
+
+            modal.style.display = 'flex';
+        }
+
+        closeModal.onclick = () => modal.style.display = 'none';
+        window.onclick = (e) => { if (e.target == modal) modal.style.display = 'none'; }
+
+        prevBtn.addEventListener('click', () => {
+            currentDate.setMonth(currentDate.getMonth() - 1);
+            renderCalendar(currentDate);
+        });
+
+        nextBtn.addEventListener('click', () => {
+            currentDate.setMonth(currentDate.getMonth() + 1);
+            renderCalendar(currentDate);
+        });
+
+        renderCalendar(currentDate);
+
+    </script>
+</body>
+</html>
